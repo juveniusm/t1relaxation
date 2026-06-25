@@ -6,28 +6,33 @@
 <title>T1 Relaxation Curves</title>
 <style>
   :root {
-    --bg-top:  #DCEEDE;
-    --bg-bot:  #F4FAF5;
-    --panel:   #FFFFFF;
-    --plot-bg: #F7FBF7;
-    --grid:    #C7DDD3;
-    --axis:    #5A7780;
-    --text:    #2C5E6E;
-    --muted:   #6B8590;
-    --fat:     #C68A2A;
-    --muscle:  #C0392B;
-    --water:   #4A92AE;
-    --accent:  #3D7C8B;
-    --accent-hover: #4A8E9D;
-    --navy:    #1E3568;
+    --bg-top:  #0B0B0D;
+    --bg-bot:  #050506;
+    --panel:   #141417;
+    --plot-bg: #0E0E11;
+    --grid:    #25252B;
+    --axis:    #8E8E97;
+    --text:    #F3EFE5;
+    --muted:   #9A9AA3;
+    --gold:    #D4B978;
+    --fat:     #E0B85C;
+    --muscle:  #E15B4C;
+    --water:   #4FB6D6;
+    --accent:  #D4B978;
+    --accent-hover: #E6CE92;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     height: 100%;
-    background: linear-gradient(180deg, var(--bg-top), var(--bg-bot));
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(120% 80% at 78% 8%, rgba(212, 185, 120, 0.10), transparent 55%),
+      radial-gradient(rgba(255, 255, 255, 0.030) 1px, transparent 1.4px),
+      linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+    background-size: auto, 22px 22px, auto;
+    background-attachment: fixed;
   }
   .app {
     display: flex;
@@ -38,16 +43,21 @@
   }
   header h1 {
     margin: 0;
-    font-size: 22px;
+    font-family: "Bahnschrift", "Oswald", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+    font-size: 27px;
     font-weight: 700;
-    color: var(--text);
-    letter-spacing: 0.2px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gold);
   }
   header p {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     font-size: 14px;
     color: var(--muted);
+    max-width: 1000px;
   }
+  header strong { color: var(--text); font-weight: 600; }
   .chart-wrap {
     flex: 0 1 auto;
     width: 100%;
@@ -57,8 +67,8 @@
     border-radius: 12px;
     padding: 10px;
     min-height: 80px;
-    box-shadow: 0 2px 16px rgba(44, 94, 110, 0.12);
-    border: 1px solid #D9EAE0;
+    box-shadow: 0 2px 28px rgba(0, 0, 0, 0.55);
+    border: 1px solid #26262C;
     margin: 0 auto;
   }
   svg { width: 100%; height: 100%; display: block; }
@@ -70,9 +80,9 @@
     padding: 6px 2px 0;
   }
   button {
-    background: #FFFFFF;
+    background: #1A1A1E;
     color: var(--text);
-    border: 1px solid #BFD8CE;
+    border: 1px solid #34343C;
     border-radius: 6px;
     padding: 7px 16px;
     font-size: 15px;
@@ -81,15 +91,15 @@
     transition: background 0.15s ease, border-color 0.15s ease;
   }
   button:hover {
-    background: #ECF5EF;
-    border-color: var(--accent);
+    background: #232329;
+    border-color: var(--gold);
   }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
   button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #FFFFFF;
-    font-weight: 600;
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1A1308;
+    font-weight: 700;
   }
   button.primary:hover {
     background: var(--accent-hover);
@@ -104,7 +114,7 @@
   }
   input[type=range] {
     width: 180px;
-    accent-color: var(--accent);
+    accent-color: var(--gold);
   }
   .legend {
     display: flex;
@@ -165,13 +175,15 @@
 
   // Theme colors (kept in sync with CSS variables)
   const C = {
-    plotBg:   '#F7FBF7',
-    grid:     '#C7DDD3',
-    axis:     '#5A7780',
-    text:     '#2C5E6E',
-    muted:    '#6B8590',
-    cursor:   '#2C5E6E',
-    protonStroke: '#234E5C',
+    plotBg:   '#0E0E11',
+    grid:     '#25252B',
+    axis:     '#8E8E97',
+    text:     '#F3EFE5',
+    muted:    '#9A9AA3',
+    cursor:   '#D4B978',
+    protonStroke: 'rgba(255, 255, 255, 0.22)',
+    guide:    'rgba(255, 255, 255, 0.10)',
+    plotStroke: '#26262C',
   };
 
   // ---- Layout ----
@@ -182,9 +194,9 @@
 
   // ---- Tissue model ----
   const tissues = [
-    { key: 'fat',    name: 'Fat',         T1: 250,  color: '#C68A2A', cls: 'fat' },
-    { key: 'muscle', name: 'Muscle',      T1: 900,  color: '#C0392B', cls: 'muscle' },
-    { key: 'water',  name: 'Water / CSF', T1: 3000, color: '#4A92AE', cls: 'water' },
+    { key: 'fat',    name: 'Fat',         T1: 250,  color: '#E0B85C', cls: 'fat' },
+    { key: 'muscle', name: 'Muscle',      T1: 900,  color: '#E15B4C', cls: 'muscle' },
+    { key: 'water',  name: 'Water / CSF', T1: 3000, color: '#4FB6D6', cls: 'water' },
   ];
 
   const T_MAX = 4000; // ms shown on the curve x-axis
@@ -201,7 +213,7 @@
   }
 
   // ---- Plot background, grid, axes ----
-  el('rect', { x: margin.left, y: margin.top, width: plotW, height: plotH, fill: C.plotBg, rx: 4, stroke: '#E0EDE4' });
+  el('rect', { x: margin.left, y: margin.top, width: plotW, height: plotH, fill: C.plotBg, rx: 4, stroke: C.plotStroke });
   const gridG = el('g', { class: 'grid' });
   const axisG = el('g', { class: 'axis' });
   for (let i = 0; i <= 4; i++) {
@@ -278,11 +290,11 @@
     // axis guides (z vertical, xy horizontal)
     el('line', {
       x1: cx, y1: cy - ARROW_LEN - 8, x2: cx, y2: cy + ARROW_LEN + 8,
-      stroke: '#BFD8CE', 'stroke-dasharray': '2 3'
+      stroke: C.guide, 'stroke-dasharray': '2 3'
     });
     el('line', {
       x1: cx - ARROW_LEN - 8, y1: cy, x2: cx + ARROW_LEN + 8, y2: cy,
-      stroke: '#BFD8CE', 'stroke-dasharray': '2 3'
+      stroke: C.guide, 'stroke-dasharray': '2 3'
     });
     el('text', { x: cx + 5, y: cy - ARROW_LEN - 10, fill: C.muted, 'font-size': 11 }).textContent = 'z (B0)';
 
@@ -293,7 +305,7 @@
     });
     el('text', {
       x: cx, y: cy + 3.5, 'text-anchor': 'middle',
-      fill: '#FFFFFF', 'font-size': 10, 'font-weight': 700
+      fill: '#16110A', 'font-size': 10, 'font-weight': 700
     }).textContent = 'H';
 
     // magnetization arrow (starts vertical, pointing up)
@@ -344,7 +356,7 @@
   tissues.forEach(tis => {
     markerEls[tis.key] = el('circle', {
       cx: xScale(0), cy: yScale(1), r: 5,
-      fill: tis.color, stroke: '#FFFFFF', 'stroke-width': 1.5, 'fill-opacity': 0
+      fill: tis.color, stroke: '#0E0E11', 'stroke-width': 1.5, 'fill-opacity': 0
     });
   });
 
